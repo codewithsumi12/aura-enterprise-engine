@@ -78,10 +78,24 @@ export default function ExportButton(props) {
 
   return (
     <button
-      className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+      className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
       onClick={handleExport}
       disabled={exporting}
     >
+      <svg
+        className="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"
+        />
+      </svg>
       {exporting ? "Exporting..." : "Export to CSV"}
     </button>
   );

@@ -27,21 +27,21 @@ export default function StockChart() {
   }, []);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-      <h2 className="mb-1 text-lg font-semibold">
+    <div className="rounded-2xl bg-white p-6 shadow">
+      <h2 className="mb-1 text-lg font-semibold text-slate-900">
         Restock Priority — Lowest Stock
       </h2>
-      <p className="mb-4 text-sm text-gray-500">
+      <p className="mb-4 text-sm text-slate-500">
         Top 10 products closest to running out
       </p>
       <div style={{ width: "100%", height: 300 }}>
         <ResponsiveContainer>
           <BarChart data={lowStock}>
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
             <XAxis dataKey="sku" tick={{ fontSize: 11 }} />
             <YAxis allowDecimals={false} />
             <Tooltip />
-            <Bar dataKey="stockQuantity" name="Stock" fill="#2563eb" />
+            <Bar dataKey="stockQuantity" name="Stock" fill="#6366f1" />
           </BarChart>
         </ResponsiveContainer>
       </div>
