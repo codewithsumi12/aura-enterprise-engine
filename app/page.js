@@ -24,6 +24,24 @@ export default function Home() {
 
   var maxStock = anyStock ? null : stockLimit;
 
+  // true while the table is filtered to out of stock products only
+  var outOfStockActive = !anyStock && stockLimit === 0;
+
+  // clicking the Out of Stock card toggles the zero-stock filter
+  function handleOutOfStockClick() {
+    if (outOfStockActive) {
+      setAnyStock(true);
+    } else {
+      setAnyStock(false);
+      setStockLimit(0);
+    }
+    setPage(1);
+    var table = document.getElementById("inventory-table");
+    if (table) {
+      table.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
   var filters = {
     search: search,
     category: category,
@@ -68,7 +86,10 @@ export default function Home() {
       </header>
 
       <main className="mx-auto max-w-7xl px-6 py-6">
-        <SummaryCards />
+        <SummaryCards
+          outOfStockActive={outOfStockActive}
+          onOutOfStockClick={handleOutOfStockClick}
+        />
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <StockChart />
@@ -201,7 +222,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-6" id="inventory-table">
           <InventoryTable {...filters} />
         </div>
       </main>
