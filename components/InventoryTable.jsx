@@ -1,0 +1,195 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+// Builds the query string shared by the table request.
+export function buildQuery(props, page, limit) {
+  var query = "?page=" + page + "&limit=" + limit;
+  if (props.search) {
+    query = query + "&search=" + encodeURIComponent(props.search);
+  }
+  if (props.category) {
+    query = query + "&category=" + encodeURIComponent(props.category);
+  }
+  if (props.minPrice !== "") {
+    query = query + "&minPrice=" + props.minPrice;
+  }
+  if (props.maxPrice !== "") {
+    query = query + "&maxPrice=" + props.maxPrice;
+  }
+  if (props.maxStock !== null) {
+    query = query + "&maxStock=" + props.maxStock;
+  }
+  if (props.sort) {
+    query = query + "&sort=" + props.sort;
+  }
+  return query;
+}
+
+// The inventory data grid. Only one page of products is
+// fetched and rendered at a time, so the browser never has
+// to handle the full 50,000 rows.
+export default function InventoryTable(props) {
+  var [products, setProducts] = useState([]);
+  var [totalRecords, setTotalRecords] = useState(0);
+  var [totalPages, setTotalPages] = useState(0);
+  var [loading, setLoading] = useState(true);
+
+  useEffect(
+    function () {
+      setLoading(true);
+      fetch("/api/inventory" + buildQuery(props, props.page, 50))
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (result) {
+          setProducts(result.data);
+          setTotalRecords(result.totalRecords);
+          setTotalPages(result.totalPages);
+          setLoading(false);
+        });
+    },
+    [
+      props.page,
+      props.search,
+      props.category,
+      props.minPrice,
+      props.maxPrice,
+      props.maxStock,
+      props.sort,
+    ]
+  );
+
+  // clicking a column header sorts by it, clicking again reverses it
+  function handleSort(field) {
+    if (props.sort === field) {
+      props.setSort("-" + field);
+    } else if (props.sort === "-" + field) {
+      props.setSort(field);
+    } else {
+      props.setSort(field);
+    }
+    props.setPage(1);
+  }
+
+  function sortArrow(field) {
+    if (props.sort === field) {
+      return " ↑";
+    }
+    if (props.sort === "-" + field) {
+      return " ↓";
+    }
+    return "";
+  }
+
+  var headerClass =
+    "sticky top-0 bg-gray-100 px-4 py-3 text-left text-sm font-semibold text-gray-700";
+  var sortableHeaderClass = headerClass + " cursor-pointer select-none";
+
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="max-h-[600px] overflow-auto">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr>
+              <th
+                className={sortableHeaderClass}
+                onClick={function () {
+                  handleSort("productName");
+                }}
+              >
+                Product Name{sortArrow("productName")}
+              </th>
+              <th className={headerClass}>SKU</th>
+              <th className={headerClass}>Category</th>
+              <th
+                className={sortableHeaderClass}
+                onClick={function () {
+                  handleSort("price");
+                }}
+              >
+                Price ($){sortArrow("price")}
+              </th>
+              <th className={headerClass}>Cost ($)</th>
+              <th
+                className={sortableHeaderClass}
+                onClick={function () {
+                  handleSort("stockQuantity");
+                }}
+              >
+                Stock{sortArrow("stockQuantity")}
+              </th>
+              <th className={headerClass}>Reorder Level</th>
+              <th className={headerClass}>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.map(function (product) {
+              return (
+                <tr key={product.sku} className="border-t border-gray-100">
+                  <td className="px-4 py-2 text-sm">{product.productName}</td>
+                  <td className="px-4 py-2 text-sm text-gray-500">
+                    {product.sku}
+                  </td>
+                  <td className="px-4 py-2 text-sm">{product.category}</td>
+                  <td className="px-4 py-2 text-sm">
+                    {product.price.toFixed(2)}
+                  </td>
+                  <td className="px-4 py-2 text-sm">
+                    {product.cost.toFixed(2)}
+                  </td>
+                  <td className="px-4 py-2 text-sm">
+                    {product.stockQuantity}
+                  </td>
+                  <td className="px-4 py-2 text-sm">
+                    {product.reorderLevel}
+                  </td>
+                  <td className="px-4 py-2 text-sm text-gray-500">
+                    {product.lastUpdated.substring(0, 10)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {loading && (
+          <p className="p-4 text-sm text-gray-500">Loading products...</p>
+        )}
+        {!loading && products.length === 0 && (
+          <p className="p-4 text-sm text-gray-500">
+            No products match these filters.
+          </p>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between border-t border-gray-200 px-4 py-3">
+        <p className="text-sm text-gray-600">
+          {totalRecords.toLocaleString("en-US")} products found
+        </p>
+        <div className="flex items-center gap-3">
+          <button
+            className="rounded border border-gray-300 px-3 py-1 text-sm disabled:opacity-40"
+            disabled={props.page <= 1}
+            onClick={function () {
+              props.setPage(props.page - 1);
+            }}
+          >
+            Previous
+          </button>
+          <span className="text-sm text-gray-700">
+            Page {props.page} of {totalPages.toLocaleString("en-US")}
+          </span>
+          <button
+            className="rounded border border-gray-300 px-3 py-1 text-sm disabled:opacity-40"
+            disabled={props.page >= totalPages}
+            onClick={function () {
+              props.setPage(props.page + 1);
+            }}
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
